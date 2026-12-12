@@ -1,0 +1,21 @@
+
+local image = dofile("image_data.lua")
+
+print("Checking image dimensions...")
+print("Expected width: "..image.width)
+print("Expected height: "..image.height)
+
+for row = 1, image.height do
+    local c = image.chars[row] or ""
+    local f = image.fg[row] or ""
+    local b = image.bg[row] or ""
+
+    if #c ~= #f or #c ~= #b then
+        print("MISMATCH ON ROW "..row)
+        print("Characters: "..#c)
+        print("Foreground: "..#f)
+        print("Background: "..#b)
+    end
+end
+
+print("Finished checking image.")
