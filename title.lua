@@ -1,0 +1,72 @@
+-- Battle Chess title screen for CC:Tweaked
+-- Designed for a 3x3 Advanced Monitor at text scale 0.5.
+local image = dofile("image_data.lua")
+local dfpwm = require("cc.audio.dfpwm")
+local monitor = peripheral.find("monitor")
+local speaker = peripheral.find("speaker")
+
+local oldTerm = term.current()
+local display = monitor or oldTerm
+if monitor then monitor.setTextScale(0.5) end
+
+local w, h = display.getSize()
+display.setBackgroundColor(colors.black)
+display.setTextColor(colors.white)
+display.clear()
+
+local function drawImage()
+  w, h = display.getSize()
+  if w < image.width or h < image.height then
+    display.setCursorPos(1, math.max(1, math.floor(h / 2) - 1))
+    display.write("BATTLE CHESS")
+    display.setCursorPos(1, math.max(1, math.floor(h / 2)))
+    display.write("Needs 48x27 display")
+    return
+  end
+  local x = math.floor((w - image.width) / 2) + 1
+  local y = math.floor((h - image.height) / 2) + 1
+  for row = 1, image.height do
+    display.setCursorPos(x, y + row - 1)
+    display.blit(image.chars[row], image.fg[row], image.bg[row])
+  end
+end
+
+local running = true
+local function musicLoop()
+  if not speaker then return end
+  while running do
+    local decoder = dfpwm.make_decoder()
+    for chunk in io.lines("music.dfpwm", 16 * 1024) do
+      if not running then break end
+      local buffer = decoder(chunk)
+      while running and not speaker.playAudio(buffer) do
+        os.pullEvent("speaker_audio_empty")
+      end
+    end
+  end
+end
+
+local function waitForStart()
+  while true do
+    local _, key = os.pullEvent("key")
+    if key == keys.enter or key == keys.space then
+      running = false
+      break
+    end
+  end
+end
+
+drawImage()
+if speaker then
+  parallel.waitForAll(waitForStart, musicLoop)
+else
+  waitForStart()
+end
+
+if speaker then speaker.stop() end
+display.setBackgroundColor(colors.black)
+display.setTextColor(colors.white)
+display.clear()
+display.setCursorPos(1, 1)
+term.redirect(oldTerm)
+print("Battle Chess title screen closed.")
