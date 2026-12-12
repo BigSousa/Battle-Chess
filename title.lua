@@ -2,6 +2,12 @@
 -- Battle Chess title screen for CC:Tweaked
 -- Fixed ASCII-safe image renderer
 
+local keyboard = peripheral.find("tm_keyboard")
+
+if keyboard then
+    keyboard.setFireNativeEvents(true)
+end
+
 local image = dofile("image_data.lua")
 local dfpwm = require("cc.audio.dfpwm")
 
