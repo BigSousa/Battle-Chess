@@ -25,10 +25,32 @@ local function drawImage()
   end
   local x = math.floor((w - image.width) / 2) + 1
   local y = math.floor((h - image.height) / 2) + 1
-  for row = 1, image.height do
-    display.setCursorPos(x, y + row - 1)
-    display.blit(image.chars[row], image.fg[row], image.bg[row])
+ for row = 1, image.height do
+  display.setCursorPos(x, y + row - 1)
+
+  local chars = tostring(image.chars[row] or "")
+  local fg = tostring(image.fg[row] or "")
+  local bg = tostring(image.bg[row] or "")
+
+  -- Make all three strings exactly image.width characters
+  chars = chars:sub(1, image.width)
+  fg = fg:sub(1, image.width)
+  bg = bg:sub(1, image.width)
+
+  if #chars < image.width then
+    chars = chars .. string.rep(" ", image.width - #chars)
   end
+
+  if #fg < image.width then
+    fg = fg .. string.rep("f", image.width - #fg)
+  end
+
+  if #bg < image.width then
+    bg = bg .. string.rep("0", image.width - #bg)
+  end
+
+  display.blit(chars, fg, bg)
+end
 end
 
 local running = true
