@@ -1,9 +1,10 @@
 
 -- Battle Chess title screen for CC:Tweaked
--- Designed for a 3x3 Advanced Monitor at text scale 0.5.
+-- Fixed ASCII-safe image renderer
 
 local image = dofile("image_data.lua")
 local dfpwm = require("cc.audio.dfpwm")
+
 local monitor = peripheral.find("monitor")
 local speaker = peripheral.find("speaker")
 
@@ -14,13 +15,14 @@ if monitor then
     monitor.setTextScale(0.5)
 end
 
-local w, h = display.getSize()
-display.setBackgroundColor(colors.black)
-display.setTextColor(colors.white)
-display.clear()
+local running = true
 
 local function drawImage()
-    w, h = display.getSize()
+    local w, h = display.getSize()
+
+    display.setBackgroundColor(colors.black)
+    display.setTextColor(colors.white)
+    display.clear()
 
     if w < image.width or h < image.height then
         display.setCursorPos(1, math.max(1, math.floor(h / 2) - 1))
@@ -34,27 +36,24 @@ local function drawImage()
     local y = math.floor((h - image.height) / 2) + 1
 
     for row = 1, image.height do
-        display.setCursorPos(x, y + row - 1)
-
-        local chars = tostring(image.chars[row] or "")
         local fg = tostring(image.fg[row] or "")
         local bg = tostring(image.bg[row] or "")
 
-        -- Trim oversized rows
-        chars = chars:sub(1, image.width)
         fg = fg:sub(1, image.width)
         bg = bg:sub(1, image.width)
 
-        -- Pad undersized rows
-        chars = chars .. string.rep(" ", image.width - #chars)
         fg = fg .. string.rep("f", image.width - #fg)
         bg = bg .. string.rep("0", image.width - #bg)
 
-        display.blit(chars, fg, bg)
+        -- ASCII-only characters prevent UTF-8 blit errors.
+        -- Use the original foreground colors as the visible image.
+        local chars = string.rep(" ", image.width)
+        local backgrounds = fg
+
+        display.setCursorPos(x, y + row - 1)
+        display.blit(chars, bg, backgrounds)
     end
 end
-
-local running = true
 
 local function musicLoop()
     if not speaker then
@@ -107,4 +106,5 @@ display.clear()
 display.setCursorPos(1, 1)
 
 term.redirect(oldTerm)
+
 print("Battle Chess title screen closed.")
