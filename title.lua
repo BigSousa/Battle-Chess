@@ -77,22 +77,21 @@ local function musicLoop()
     end
 end
 
-local function waitForStart()
-    while true do
-        local event = os.pullEvent("key")
-        if event == "key" then
-            running = false
-            break
-        end
-    end
-end
 
 drawImage()
 
 if speaker then
-    parallel.waitForAll(waitForStart, musicLoop)
+    parallel.waitForAny(function()
+        while running do
+            local event, key = os.pullEvent("key")
+            if event == "key" then
+                running = false
+            end
+        end
+    end, musicLoop)
 else
-    waitForStart()
+    os.pullEvent("key")
+    running = false
 end
 
 if speaker then
