@@ -79,9 +79,8 @@ end
 
 local function waitForStart()
     while true do
-        local _, key = os.pullEvent("key")
-
-        if key == keys.enter or key == keys.space then
+        local event = os.pullEvent("key")
+        if event == "key" then
             running = false
             break
         end
